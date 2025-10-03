@@ -1,0 +1,184 @@
+/* Study Theme CSS for To-Do List App */
+
+:root {
+  --accent: #4f8cff;
+  --accent-hover: #2156b6;
+  --bg: #f5f8fa;
+  --card: #f9fbfc;
+  --input: #eaf1fa;
+  --timeline-green: #7de2a7;
+  --timeline-pending: #fcdc7b;
+  --timeline-expired: #ffb1b8;
+  --shadow: 0 6px 24px 0 rgba(70,100,160,0.11);
+  --border-radius: 12px;
+  --transition: all 0.16s ease;
+  --font-main: 'Segoe UI', Inter, Arial, sans-serif;
+}
+
+body {
+  font-family: var(--font-main);
+  background: var(--bg);
+  margin: 0;
+  padding: 0;
+}
+
+h2, h3 {
+  color: #2b3553;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-align: center;
+  image:'D:\Vishmi-TheRaspberrybee\Projects\IBM SB'25\Study Planner img.jpg';
+
+}
+
+#taskInput, #reminderInput,
+#editInput, #editReminder {
+  background: var(--input);
+  color: #223046;
+  border: 1.2px solid #b2cbf7;
+  border-radius: var(--border-radius);
+  padding: 11px 12px;
+  font-size: 1em;
+  width: 225px;
+  margin: 0 3px 10px 0;
+  outline: none;
+  transition: border 0.18s;
+}
+
+#taskInput:focus, #editInput:focus,
+#reminderInput:focus, #editReminder:focus {
+  border: 1.5px solid var(--accent);
+  background: #e3f0ff;
+}
+
+#addBtn, #updateBtn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--border-radius);
+  font-size: 1em;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  box-shadow: var(--shadow);
+  padding: 12px 24px;
+  cursor: pointer;
+  margin: 0 4px 10px 0;
+  transition: background 0.16s;
+}
+
+#addBtn:hover, #updateBtn:hover {
+  background: var(--accent-hover);
+}
+
+ul#taskList {
+  margin: 0 auto 20px auto;
+  padding: 0;
+  max-width: 600px;
+  border-radius: var(--border-radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+ul#taskList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1.2px solid #e3eaf4;
+  font-size: 1.05em;
+  position: relative;
+  background: none;
+  transition: background 0.15s;
+}
+
+ul#taskList li:last-child {
+  border-bottom: none;
+}
+
+ul#taskList li.completed {
+  text-decoration: line-through;
+  color: #b1b9cc;
+  background: #eff4fa;
+}
+
+.edit, .delete {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 1em;
+  font-weight: 600;
+  margin-left: 12px;
+  cursor: pointer;
+  transition: color 0.13s;
+}
+
+.edit:hover, .delete:hover {
+  color: #be3b3b;
+}
+
+/* Timeline Bar Style */
+.timeline {
+  margin: 35px auto;
+  width: 95%;
+  max-width: 730px;
+  background: var(--card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  padding: 22px 19px;
+}
+.timeline h3 {
+  margin-top: 0;
+  color: #354260;
+  margin-bottom: 13px;
+  text-shadow: 0 2px 4px rgba(150,200,250,0.05);
+}
+.timeline-bar {
+  position: relative;
+  height: 26px;
+  background: #eaf1fa;
+  border-radius: 18px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(80,120,140,0.08);
+  overflow: hidden;
+}
+
+.timeline-task {
+  position: absolute;
+  top: 3.5px;
+  height: 19px;
+  background: var(--timeline-green);
+  color: #126638;
+  border-radius: 10px;
+  padding: 1.5px 15px;
+  font-size: 0.99em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.2s, color 0.2s;
+  border: 1.2px solid #41b67e;
+  box-shadow: 0 2px 8px rgba(100,180,140,0.12);
+  z-index: 2;
+}
+
+.timeline-task.pending { 
+  background: var(--timeline-pending) !important;
+  color: #604100 !important; 
+  border-color: #ffd648 !important; 
+}
+
+.timeline-task.expired {
+  background: var(--timeline-expired) !important;
+  color: #891c30 !important; 
+  border-color: #e23c51 !important;
+}
+.timeline-task.completed {
+  background: #cfdcf0 !important;
+  color: #b9bfc2 !important;
+  border-color: #b2cbf7 !important;
+  text-decoration: line-through;
+}
+
+/* Responsiveness for mobile study sessions */
+@media (max-width: 750px) {
+  .timeline, ul#taskList { max-width: 97vw; }
+  #taskInput, #editInput, #reminderInput, #editReminder { width: 97vw; margin: 0 0 10px 0;}
+}

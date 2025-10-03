@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Study Planner</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { font-family: Arial; margin: 30px; background: #f4f7fb;}
+    h2 { color: #444;}
+    #taskInput, #reminderInput { padding: 7px; width: 230px;}
+    #addBtn, #updateBtn { padding: 8px 15px; margin-left: 5px;}
+    ul { list-style: none; padding: 0; }
+    li { padding: 8px; border-bottom: 1px solid #ccc; }
+    .edit, .delete { margin-left: 10px; cursor: pointer; color: blue; }
+    .completed { text-decoration: line-through; color: #888;}
+    .hide { display: none;}
+    .timeline { margin-top: 30px; }
+    .timeline-bar { position: relative; height: 25px; background: #e0e4ea; border-radius: 15px; margin-bottom: 20px;}
+    .timeline-task {
+      position: absolute; top: 0; height: 25px; background: #48c78e; color: #fff;
+      border-radius: 10px; padding: 4px 8px; font-size: 12px; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; border: 1px solid #44997f;
+    }
+    .pending { background: #ffa534; border-color: #b87c22;}
+    .expired { background: #ff6666; border-color: #a35959;}
+  </style>
+</head>
+<body>
+  <img src="D:\Vishmi-TheRaspberrybee\Projects\IBM SB'25\Study Planner img.jpg" alt="studyplanner" width="200" height="100" style="display: block;margin: auto;"
+><br><br>
+<div style="text-align: center;">
+  <input type="text" id="taskInput" placeholder="Task details">
+  <input type="datetime-local" id="reminderInput" min="" placeholder="Reminder (optional)">
+  <button id="addBtn">Add Task</button>
+  <input type="text" id="editInput" class="hide" placeholder="Edit task">
+  <input type="datetime-local" id="editReminder" class="hide">
+  <button id="updateBtn" class="hide">Update Task</button>
+</div>
+<h4 style="text-align:center;"> SCHEDULED TASKS </H4>
+  <ul id="taskList"></ul>
+  <div class="timeline">
+    <h3>Timeline</h3>
+    <div class="timeline-bar" id="timelineBar" style="width:100%;"></div>
+  </div>
+  <script>
+    function getCurrentDateInput() {
+      const date = new Date();
+      const pad = v => v < 10 ? "0" + v : v;
+      return date.getFullYear() + '-' + pad(date.getMonth()+1) + '-' + pad(date.getDate()) +
+        'T' + pad(date.getHours()) + ':' + pad(date.getMinutes());
+    }
+    document.getElementById('reminderInput').min = getCurrentDateInput();
+
+    let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+    let editIdx = null;
+    let notificationTimers = [];
+
+    function saveTasks() {
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+    function requestNotificationPermission() {
+      if (Notification && Notification.permission !== 'granted') {
+        Notification.requestPermission();
+      }
+    }
+    requestNotificationPermission();
+
+    function scheduleNotifications() {
+      // Clear previous timers
+      notificationTimers.forEach(timer => clearTimeout(timer));
+      notificationTimers = [];
+      tasks.forEach((task, idx) => {
+        if (task.reminder && !task.completed) {
+          const delay = new Date(task.reminder) - new Date();
+          if (delay > 0) {
+            const timer = setTimeout(() => {
+              if (Notification.permission === "granted") {
+                new Notification("Task Reminder", { body: task.text });
+              } else {
+                alert("Reminder: " + task.text);
+              }
+              // Optional: mark reminder as sent, could add a property if desired
+            }, delay);
+            notificationTimers.push(timer);
+          }
+        }
+      });
+    }
+
+    function renderTasks() {
+      const ul = document.getElementById('taskList');
+      ul.innerHTML = '';
+      tasks.forEach((task, idx) => {
+        const li = document.createElement('li');
+        li.className = task.completed ? 'completed' : '';
+        li.textContent = task.text + (task.reminder ? " (" + new Date(task.reminder).toLocaleString() + ")" : "");
+        // Buttons
+        const editBtn = document.createElement('span');
+        editBtn.textContent = 'Edit';
+        editBtn.className = 'edit';
+        editBtn.onclick = () => startEditTask(idx);
+        const delBtn = document.createElement('span');
+        delBtn.textContent = 'Delete';
+        delBtn.className = 'delete';
+        delBtn.onclick = () => deleteTask(idx);
+        const toggleBtn = document.createElement('span');
+        toggleBtn.textContent = task.completed ? 'Unmark' : 'Mark';
+        toggleBtn.className = 'edit';
+        toggleBtn.onclick = () => toggleComplete(idx);
+        li.appendChild(editBtn);
+        li.appendChild(delBtn);
+        li.appendChild(toggleBtn);
+        ul.appendChild(li);
+      });
+      saveTasks();
+      renderTimeline();
+      scheduleNotifications();
+    }
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      const reminder = document.getElementById('reminderInput').value;
+      const text = input.value.trim();
+      if (text) {
+        tasks.push({
+          text,
+          completed: false,
+          reminder: reminder || null
+        });
+        input.value = '';
+        document.getElementById('reminderInput').value = '';
+        renderTasks();
+      }
+    }
+
+    function startEditTask(idx) {
+      editIdx = idx;
+      document.getElementById('editInput').classList.remove('hide');
+      document.getElementById('editReminder').classList.remove('hide');
+      document.getElementById('updateBtn').classList.remove('hide');
+      document.getElementById('editInput').value = tasks[idx].text;
+      document.getElementById('editReminder').value = tasks[idx].reminder ? tasks[idx].reminder : '';
+      document.getElementById('taskInput').classList.add('hide');
+      document.getElementById('reminderInput').classList.add('hide');
+      document.getElementById('addBtn').classList.add('hide');
+    }
+
+    function updateTask() {
+      const newText = document.getElementById('editInput').value.trim();
+      const newReminder = document.getElementById('editReminder').value;
+      if (newText && editIdx !== null) {
+        tasks[editIdx].text = newText;
+        tasks[editIdx].reminder = newReminder || null;
+        editIdx = null;
+        document.getElementById('editInput').classList.add('hide');
+        document.getElementById('editReminder').classList.add('hide');
+        document.getElementById('updateBtn').classList.add('hide');
+        document.getElementById('taskInput').classList.remove('hide');
+        document.getElementById('reminderInput').classList.remove('hide');
+        document.getElementById('addBtn').classList.remove('hide');
+        renderTasks();
+      }
+    }
+
+    function deleteTask(idx) {
+      tasks.splice(idx, 1);
+      renderTasks();
+    }
+
+    function toggleComplete(idx) {
+      tasks[idx].completed = !tasks[idx].completed;
+      renderTasks();
+    }
+
+    function renderTimeline() {
+      // Show tasks for today + next 7 days, sort by time
+      const bar = document.getElementById('timelineBar');
+      bar.innerHTML = '';
+      const now = new Date();
+      // Timeline for next 7 days
+      const msDay = 24*60*60*1000;
+      const end = new Date(now.getTime() + 7*msDay);
+      const range = end - now;
+      tasks.forEach((task, idx) => {
+        if (task.reminder) {
+          const rem = new Date(task.reminder);
+          let barStart = (rem - now) / range;
+          barStart = Math.max(0, Math.min(1, barStart));
+          const left = (barStart * 100) + "%";
+          const width = "16%";
+          const span = document.createElement('div');
+          span.className = "timeline-task";
+          if (task.completed) span.classList.add('completed');
+          else if (rem < now) span.classList.add('expired');
+          else if ((rem-now)<msDay) span.classList.add('pending');
+          span.style.left = left;
+          span.style.width = width;
+          span.title = task.text;
+          span.textContent = task.text;
+          bar.appendChild(span);
+        }
+      });
+    }
+
+    document.getElementById('addBtn').onclick = addTask;
+    document.getElementById('updateBtn').onclick = updateTask;
+    renderTasks();
+
+    // Optionally, update timeline bar periodically for smoothness
+    setInterval(renderTimeline, 15000);
+  </script>
+</body>
+<BR>
+<BR>
+<bR>
+<footer style="background-color:grey; color:white;">
+<h3 style="color:White; text-shadow:2px 2px 4px #0000FF;  ">STUDY PLANNER</h3><BR>
+<H4>Connect with us!!</h4>
+<p> <a href="https://in.linkedin.com/" target="_blank">Visit LinkedIn! <img src="D:\Vishmi-TheRaspberrybee\Projects\IBM SB'25\Linkedin.png" alt="LinkedIn" width="15" height="15"></a><br>
+<a href="https://www.instagram.com/" target="_blank">Visit Instagram! <img src="D:\Vishmi-TheRaspberrybee\Projects\IBM SB'25\Instagram.jpeg" alt="Instagram" width="15" height="15"></a><br>
+<br>
+<h4>Contact us 🌏....<h4>
+<a href="StudyPlanner@gmail.com">Mail Us 📧!</a><br>
+<a href="+9999999999">Call us📱!</a><br>
+
+</p>
+</footer>
+</html>
